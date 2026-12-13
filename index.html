@@ -119,20 +119,10 @@
     .wa-svg { width:20px; height:20px; fill:#fff; flex-shrink:0; }
 
     /* ── MEMBER GATE ── */
-    .gate-outer { display:flex; justify-content:center; padding:12px 0; }
-    .gate-card { background:var(--warm-white); border:1px solid var(--border); border-radius:20px; padding:52px 44px; width:100%; max-width:460px; text-align:center; box-shadow:0 4px 28px rgba(28,20,16,.08); }
     .gate-icon { font-size:2.6rem; margin-bottom:16px; display:block; }
-    .gate-card h3 { font-family:'DM Serif Display',serif; font-size:1.6rem; color:var(--dark); margin-bottom:8px; }
-    .gate-card p { font-size:0.88rem; color:var(--muted); margin-bottom:28px; }
     .gate-form { display:flex; gap:8px; }
-    .gate-input { flex:1; font-family:'Inter',sans-serif; padding:11px 16px; border:1.5px solid var(--border); border-radius:10px; font-size:0.9rem; background:var(--cream); color:var(--text); outline:none; transition:border-color .2s; }
-    .gate-input:focus { border-color:var(--pink); }
-    .gate-btn { font-family:'Inter',sans-serif; background:var(--pink); color:#fff; border:none; padding:11px 22px; border-radius:10px; font-size:0.88rem; font-weight:600; cursor:pointer; transition:background .15s; white-space:nowrap; }
-    .gate-btn:hover { background:var(--pink-dk); }
-    .gate-err { display:none; color:var(--coral); font-size:0.8rem; margin-top:10px; }
 
     /* ── MEMBERS GRID ── */
-    #members-content { display:none; }
     .members-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-bottom:44px; }
     .member-card { background:var(--warm-white); border:1px solid var(--border); border-radius:16px; padding:22px 14px; text-align:center; transition:transform .14s,box-shadow .14s; }
     .member-card:hover { transform:translateY(-3px); box-shadow:0 8px 28px rgba(28,20,16,.1); }
@@ -438,7 +428,34 @@
       .profile-top { flex-direction:column; text-align:center; }
       .book-title { white-space:normal; overflow:visible; text-overflow:unset; }
       .book-row { align-items:flex-start; }
+
+      /* phone-friendly voting (scoring + date poll) */
+      .page { padding:0 16px; }
+      .section { padding:44px 0; }
+      .fi, .fta { font-size:16px; padding:12px 14px; } /* 16px stops iOS zooming in on focus */
+      .btn-submit { width:100%; justify-content:center; min-height:50px; font-size:1rem; }
+      .accordion-header { padding:16px; }
+      .accordion-body-inner { padding:16px 16px 20px; }
+      .poll-check-item { padding:15px 16px; }
+      .poll-check-box { width:24px; height:24px; }
+      .poll-check-label { font-size:1rem; }
+      .poll-result-row { flex-direction:column; align-items:stretch; gap:6px; }
+      .poll-result-date { width:auto; }
+      .score-input-row #score-voter-score { max-width:none !important; flex:1; font-size:1.2rem; }
+      .score-input-row .stars-outer { font-size:1.6rem !important; }
+      .score-guide { flex-direction:column; gap:4px; }
+      .score-abandon-row { align-items:flex-start; }
+      .score-abandon-row input[type="checkbox"] { width:22px; height:22px; flex-shrink:0; }
+      .toast { left:16px; right:16px; bottom:16px; text-align:center; }
     }
+
+    /* ── LIVE ACTION BANNER (under nav) ── */
+    .live-banner { display:block; width:100%; border:none; cursor:pointer; background:var(--pink); color:#fff; font-family:'Inter',sans-serif; font-size:0.92rem; font-weight:600; padding:12px 16px; text-align:center; }
+    .live-banner:hover { background:var(--pink-dk); }
+    .accordion-wrap { scroll-margin-top:110px; }
+    .top-live-slot { padding:20px 0 6px; }
+    .top-live-slot .accordion-wrap { margin-bottom:0; box-shadow:0 4px 22px rgba(28,20,16,.08); }
+    .score-input-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:4px; }
 
     /* ── PULSE ANIMATION ── */
     @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
@@ -461,6 +478,10 @@
     .score-voter-name { flex:1; color:var(--text); font-weight:500; }
     .score-stars-gold { color:#F5C518; font-size:0.85rem; letter-spacing:1px; }
     .score-avg-badge { display:inline-flex; align-items:center; gap:6px; background:var(--amber-lt); border:1px solid #F0DFC0; color:var(--amber); font-size:0.9rem; font-weight:700; padding:7px 16px; border-radius:20px; margin-top:14px; }
+    .score-abandon-row { display:flex; align-items:center; gap:8px; margin-top:14px; }
+    .score-abandon-row input[type="checkbox"] { width:16px; height:16px; accent-color:var(--coral); cursor:pointer; }
+    .score-abandon-row label { font-size:0.82rem; color:var(--muted); cursor:pointer; }
+    .score-abandoned-tag { display:inline-flex; align-items:center; gap:4px; background:var(--coral-lt); color:var(--coral); font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:12px; }
     .scoring-submitted { background:var(--green-lt); border:1px solid #A8DEC0; border-radius:14px; padding:22px 24px; text-align:center; display:none; }
     .scoring-submitted h4 { font-family:'DM Serif Display',serif; font-size:1.2rem; color:var(--green); margin-bottom:6px; }
     .scoring-submitted p { font-size:0.85rem; color:#2A6A4A; }
@@ -538,7 +559,12 @@
       <li><a href="#admin-area" style="color:#6AAADD;">⚙ Organizer</a></li>
     </ul>
   </div>
+  <!-- Shown when scoring is live or a date poll is open — one tap jumps to it -->
+  <button id="live-banner" class="live-banner" style="display:none;" onclick="jumpToLiveAction()"></button>
 </nav>
+
+<!-- While scoring is open, the scoring card is moved here (top of page) -->
+<div id="top-live-slot" class="top-live-slot" style="display:none;"><div class="page" id="top-live-slot-inner"></div></div>
 
 <!-- ── HERO / NEXT MEETING ── -->
 <div class="hero" id="meeting">
@@ -611,22 +637,67 @@
     <div class="page">
       <div class="section-head">
         <div class="section-title">Members</div>
-        <div class="section-sub">Password required — members only</div>
         <div class="section-rule"></div>
       </div>
-      <div id="members-gate" class="gate-outer">
-        <div class="gate-card">
-          <span class="gate-icon">🔐</span>
-          <h3>Members Only</h3>
-          <p>Enter the password to view the member list, recommend a book, or unsubscribe.</p>
-          <div class="gate-form">
-            <input class="gate-input" type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter') checkMemberPw()" />
-            <button class="gate-btn" onclick="checkMemberPw()">Enter</button>
-          </div>
-          <p class="gate-err" id="pw-err">Wrong password — try again?</p>
-        </div>
-      </div>
       <div id="members-content">
+        <!-- ── ACCORDION: BOOK SCORING (shown when session active) ── -->
+        <div class="accordion-wrap" id="acc-scoring" style="display:none;">
+          <button class="accordion-header" onclick="toggleAccordion('acc-scoring')">
+            <span class="acc-icon">⭐</span>
+            <span class="acc-title" id="scoring-acc-title">Rate Tonight's Book</span>
+            <span class="acc-badge live">🔴 Live</span>
+            <span class="acc-chevron">▾</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div id="scoring-section">
+                <div id="scoring-form">
+                  <div class="fg">
+                    <label class="fl">Who are you?</label>
+                    <select class="fi" id="score-voter-email" onchange="onScoreMemberSelect()">
+                      <option value="">— Select your name —</option>
+                    </select>
+                  </div>
+                  <div class="fg" id="scoring-score-fg">
+                    <label class="fl">Your Score (1–5, decimals OK)</label>
+                    <div class="score-input-row">
+                      <input type="number" class="fi" id="score-voter-score" min="1" max="5" step="0.01"
+                             inputmode="decimal" placeholder="e.g. 3.75" style="max-width:130px;"
+                             oninput="updateScoreVisual(this.value)" />
+                      <div class="stars-outer" id="score-stars-visual" style="font-size:2rem;">
+                        <span class="stars-bg">★★★★★</span>
+                        <span class="stars-fg" id="score-fill-bar" style="width:0%">★★★★★</span>
+                      </div>
+                    </div>
+                    <div class="score-guide">
+                      <span>5 — Best book you've ever read</span>
+                      <span>4 — Great book</span>
+                      <span>3 — Good book</span>
+                      <span>2 — Not great</span>
+                      <span>1 — Terrible</span>
+                    </div>
+                  </div>
+                  <div class="score-abandon-row">
+                    <input type="checkbox" id="score-abandoned-check" onchange="onScoreAbandonToggle(this.checked)" />
+                    <label for="score-abandoned-check">I purposefully abandoned this book — didn't finish, didn't want to</label>
+                  </div>
+                  <button class="btn btn-pink btn-submit" onclick="submitMemberScore()" style="margin-top:16px;">Submit My Score</button>
+                </div>
+                <div class="scoring-submitted" id="scoring-submitted-msg">
+                  <h4>✓ Score recorded!</h4>
+                  <p id="scoring-submitted-text">Thanks! Your score has been saved.</p>
+                  <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="showScoringForm()">Change my score</button>
+                </div>
+                <div id="scoring-results-pub" style="display:none; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+                  <div class="score-who-label">Scores so far</div>
+                  <div class="score-voter-list" id="scoring-voter-list-pub"></div>
+                  <div id="scoring-avg-pub"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- ── ACCORDION: DATE POLL (shown when poll active) ── -->
         <div class="accordion-wrap" id="acc-poll" style="display:none;">
           <button class="accordion-header" onclick="toggleAccordion('acc-poll')">
@@ -647,7 +718,7 @@
                     </div>
                   </div>
                   <div class="poll-dates-list" id="poll-dates-grid"></div>
-                  <button class="btn btn-pink" onclick="submitPollVote()" style="height:42px; margin-top:8px;">Submit Availability</button>
+                  <button class="btn btn-pink btn-submit" onclick="submitPollVote()" style="height:42px; margin-top:8px;">Submit Availability</button>
                 </div>
                 <div class="poll-submitted" id="poll-submitted-msg">
                   <h4>✓ Vote recorded!</h4>
@@ -664,60 +735,6 @@
         </div>
 
         <div class="members-grid" id="members-grid"></div>
-
-        <!-- ── ACCORDION: BOOK SCORING (shown when session active) ── -->
-        <div class="accordion-wrap" id="acc-scoring" style="display:none;">
-          <button class="accordion-header" onclick="toggleAccordion('acc-scoring')">
-            <span class="acc-icon">⭐</span>
-            <span class="acc-title" id="scoring-acc-title">Rate Tonight's Book</span>
-            <span class="acc-badge live">🔴 Live</span>
-            <span class="acc-chevron">▾</span>
-          </button>
-          <div class="accordion-body">
-            <div class="accordion-body-inner">
-              <div id="scoring-section">
-                <div id="scoring-form">
-                  <div class="fg">
-                    <label class="fl">Your Score (1–5, decimals OK)</label>
-                    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px;">
-                      <input type="number" class="fi" id="score-voter-score" min="1" max="5" step="0.01"
-                             placeholder="e.g. 3.75" style="max-width:130px;"
-                             oninput="updateScoreVisual(this.value)" />
-                      <div class="stars-outer" id="score-stars-visual" style="font-size:2rem;">
-                        <span class="stars-bg">★★★★★</span>
-                        <span class="stars-fg" id="score-fill-bar" style="width:0%">★★★★★</span>
-                      </div>
-                    </div>
-                    <div class="score-guide">
-                      <span>5 — Best book you've ever read</span>
-                      <span>4 — Great book</span>
-                      <span>3 — Good book</span>
-                      <span>2 — Not great</span>
-                      <span>1 — Terrible</span>
-                    </div>
-                  </div>
-                  <div class="fg" style="margin-top:12px;">
-                    <label class="fl">Who are you?</label>
-                    <select class="fi" id="score-voter-email" onchange="onScoreMemberSelect()">
-                      <option value="">— Select your name —</option>
-                    </select>
-                  </div>
-                  <button class="btn btn-pink" onclick="submitMemberScore()" style="margin-top:4px;">Submit My Score</button>
-                </div>
-                <div class="scoring-submitted" id="scoring-submitted-msg">
-                  <h4>✓ Score recorded!</h4>
-                  <p id="scoring-submitted-text">Thanks! Your score has been saved.</p>
-                  <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="showScoringForm()">Change my score</button>
-                </div>
-                <div id="scoring-results-pub" style="display:none; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
-                  <div class="score-who-label">Scores so far</div>
-                  <div class="score-voter-list" id="scoring-voter-list-pub"></div>
-                  <div id="scoring-avg-pub"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
         <!-- ── ACCORDION: RECOMMENDATIONS (always visible, default closed) ── -->
         <div class="accordion-wrap" id="acc-recs">
@@ -1204,7 +1221,7 @@ async function loadRsvpFromSupabase() {
     if (data && data.rsvp) {
       DATA.rsvp = data.rsvp;
       renderHero();
-      // Re-render member grid if already unlocked
+      // Re-render member grid if it has already rendered
       const grid = document.getElementById('members-grid');
       if (grid && grid.children.length > 0) renderPublicMembers();
     }
@@ -1361,7 +1378,7 @@ async function loadScoringSession() {
         bookTitle:   data.book_title || '',
         dateRead:    data.date_read  || '',
         showResults: data.show_results !== false,
-        scores:      (votes || []).map(v => ({ name: v.name, email: v.email, score: parseFloat(v.score) }))
+        scores:      (votes || []).map(v => ({ name: v.name, email: v.email, score: v.score == null ? null : parseFloat(v.score), abandoned: !!v.abandoned }))
       };
     } else {
       DATA.scoring = { active:false, bookTitle:'', dateRead:'', showResults:true, scores:[] };
@@ -1458,7 +1475,6 @@ async function savePollConfig() {
 // ════════════════════════════════════════════════════════════════
 //  PASSWORDS  (change these!)
 // ════════════════════════════════════════════════════════════════
-const MEMBER_PW = "bookclub";   // shared with all members
 const ADMIN_PW  = "organizer";  // just for you, Corey
 
 // ════════════════════════════════════════════════════════════════
@@ -1715,23 +1731,17 @@ function renderPublicMembers() {
 // ════════════════════════════════════════════════════════════════
 //  PASSWORDS
 // ════════════════════════════════════════════════════════════════
-async function checkMemberPw() {
-  if (document.getElementById('pw-input').value === MEMBER_PW) {
-    document.getElementById('members-gate').style.display = 'none';
-    document.getElementById('members-content').style.display = 'block';
-    document.getElementById('members-grid').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:0.88rem;">Loading members…</div>';
-    await loadProfilesFromSupabase();
-    await loadRecommendations();
-    await loadPollFromSupabase();
-    await loadScoringSession();
-    renderPublicMembers();
-    renderPublicPoll();
-    renderPublicScoring();
-  } else {
-    document.getElementById('pw-err').style.display = 'block';
-    document.getElementById('pw-input').value = '';
-    document.getElementById('pw-input').focus();
-  }
+// Members area is open to everyone (no password) — load it on page load.
+async function loadMembersArea() {
+  document.getElementById('members-grid').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:0.88rem;">Loading members…</div>';
+  await loadMembersFromSupabase();
+  await loadProfilesFromSupabase();
+  await loadRecommendations();
+  await loadPollFromSupabase();
+  await loadScoringSession();
+  renderPublicMembers();
+  renderPublicPoll();
+  renderPublicScoring();
 }
 
 async function checkAdminPw() {
@@ -1802,6 +1812,7 @@ function openProfileModal(idx) {
           title: b.title,
           date: b.date,
           score: v.score,
+          abandoned: !!v.abandoned,
           avg: b.rating,
           voterCount: (b.scores || []).length
         });
@@ -1820,7 +1831,7 @@ function openProfileModal(idx) {
         // Only show a "vs group" comparison when more than one person rated this book,
         // otherwise their score is the group average and the comparison is meaningless.
         let diffLbl = '';
-        if (v.voterCount > 1 && isFinite(v.avg)) {
+        if (!v.abandoned && v.voterCount > 1 && isFinite(v.avg)) {
           const diff = v.score - v.avg;
           if (Math.abs(diff) < 0.05) {
             diffLbl = ` · <span style="color:var(--muted);font-size:0.7rem;">matched group avg</span>`;
@@ -1836,8 +1847,9 @@ function openProfileModal(idx) {
               <div style="font-family:'DM Serif Display',serif;font-style:italic;font-size:0.92rem;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${v.title}</div>
               <div style="font-size:0.68rem;color:var(--muted);">${v.date}${diffLbl}</div>
             </div>
+            ${v.abandoned ? `<span class="score-abandoned-tag">🚫 Abandoned</span>` : `
             <span class="bm-score-stars" style="color:#F5C518;font-size:0.85rem;letter-spacing:1px;">${starsHtml(v.score)}</span>
-            <span style="font-size:0.82rem;color:var(--text);font-weight:600;min-width:32px;text-align:right;">${v.score}/5</span>
+            <span style="font-size:0.82rem;color:var(--text);font-weight:600;min-width:32px;text-align:right;">${v.score}/5</span>`}
           </div>`;
       }).join('');
     } else {
@@ -2345,6 +2357,32 @@ function openAccordion(id) {
   if (el) { el.style.display = 'block'; el.classList.add('open'); }
 }
 
+// ── "Vote now" banner under the nav (big help on phones, where nav links are hidden)
+// (Live scoring doesn't need the banner — it's moved to the top of the page instead.)
+function liveAction() {
+  if (DATA.poll && DATA.poll.active && DATA.poll.dates.length) {
+    return { id:'acc-poll', text:'📅 Vote on the next meeting date →' };
+  }
+  return null;
+}
+function updateLiveBanner() {
+  const el = document.getElementById('live-banner');
+  if (!el) return;
+  const a = liveAction();
+  el.style.display = a ? 'block' : 'none';
+  if (a) el.textContent = a.text;
+}
+function jumpToLiveAction() {
+  const a = liveAction();
+  if (!a) return;
+  openAccordion(a.id);
+  document.getElementById(a.id).scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ── Remember which member is using this device so they don't re-pick their name
+function getMe() { try { return localStorage.getItem('bc_me') || ''; } catch(e) { return ''; } }
+function setMe(email) { try { if (email) localStorage.setItem('bc_me', email); } catch(e) {} }
+
 function closeAccordionWrap(id) {
   const el = document.getElementById(id);
   if (el) { el.style.display = 'none'; el.classList.remove('open'); }
@@ -2369,13 +2407,38 @@ function updateScoreVisual(value) {
   bar.style.width = pct + '%';
 }
 
+// Splits a scoring session's votes into rated vs. abandoned, and computes
+// the average over rated votes only (abandoned votes don't count toward it).
+function scoringStats(scores) {
+  const all       = scores || [];
+  const rated     = all.filter(v => !v.abandoned);
+  const abandoned = all.filter(v => v.abandoned);
+  const avg       = rated.length ? rated.reduce((sum,v) => sum + v.score, 0) / rated.length : null;
+  return { rated, abandoned, avg };
+}
+
+// Shared row/badge HTML for a scoring results list (public + admin use their
+// own row wrapper classes, so this only builds the innards).
+function scoreRowInner(v) {
+  if (v.abandoned) return `<span class="score-abandoned-tag">🚫 Abandoned</span>`;
+  return `<span class="score-stars-gold">${starsHtml(v.score)}</span><span style="font-size:0.78rem;color:var(--muted);min-width:22px;text-align:right;">${v.score}/5</span>`;
+}
+
+function scoreAvgBadgeHtml(stats) {
+  const abandonedPart = stats.abandoned.length ? ` · ${stats.abandoned.length} abandoned` : '';
+  if (stats.avg == null) return `<div class="score-avg-badge">🚫 ${stats.abandoned.length} abandoned · no ratings yet</div>`;
+  return `<div class="score-avg-badge">⭐ ${stats.avg.toFixed(2)} avg · ${stats.rated.length} vote${stats.rated.length>1?'s':''}${abandonedPart}</div>`;
+}
+
 // ════════════════════════════════════════════════════════════════
 //  PUBLIC: SCORING WIDGET
 // ════════════════════════════════════════════════════════════════
 function renderPublicScoring() {
+  updateLiveBanner();
   if (!DATA.scoring) return;
   const s = DATA.scoring;
 
+  placeScoringCard(s.active);
   if (!s.active) { closeAccordionWrap('acc-scoring'); return; }
   openAccordion('acc-scoring');
 
@@ -2394,37 +2457,61 @@ function renderPublicScoring() {
   const scoreInput = document.getElementById('score-voter-score');
   if (scoreInput) scoreInput.value = '';
   updateScoreVisual(0);
+  const abandonedCheck = document.getElementById('score-abandoned-check');
+  if (abandonedCheck) abandonedCheck.checked = false;
+  onScoreAbandonToggle(false);
+  onScoreMemberSelect(); // pre-fill a remembered member's existing score
 
   // Results panel
   const resultsDiv = document.getElementById('scoring-results-pub');
   if (resultsDiv) {
     if (s.showResults && s.scores.length > 0) {
       resultsDiv.style.display = 'block';
-      const avg = s.scores.reduce((sum,v) => sum + v.score, 0) / s.scores.length;
+      const stats = scoringStats(s.scores);
       const voterListEl = document.getElementById('scoring-voter-list-pub');
       if (voterListEl) {
         voterListEl.innerHTML = s.scores.map(v => `
           <div class="score-voter-row">
             <span class="score-voter-name">${v.name}</span>
-            <span class="score-stars-gold">${starsHtml(v.score)}</span>
-            <span style="font-size:0.78rem;color:var(--muted);min-width:22px;text-align:right;">${v.score}/5</span>
+            ${scoreRowInner(v)}
           </div>`).join('');
       }
       const avgEl = document.getElementById('scoring-avg-pub');
-      if (avgEl) {
-        avgEl.innerHTML = `<div class="score-avg-badge">⭐ ${avg.toFixed(2)} avg · ${s.scores.length} vote${s.scores.length>1?'s':''}</div>`;
-      }
+      if (avgEl) avgEl.innerHTML = scoreAvgBadgeHtml(stats);
     } else {
       resultsDiv.style.display = 'none';
     }
   }
 }
 
+// While scoring is open, move the (single) scoring card to the top of the page,
+// right under the nav. When it closes, put it back in the Members section.
+function placeScoringCard(atTop) {
+  const card  = document.getElementById('acc-scoring');
+  const slot  = document.getElementById('top-live-slot');
+  const inner = document.getElementById('top-live-slot-inner');
+  if (!card || !slot || !inner) return;
+  if (atTop) {
+    if (card.parentElement !== inner) inner.appendChild(card);
+    slot.style.display = 'block';
+  } else {
+    const home = document.getElementById('members-content');
+    if (home && card.parentElement !== home) home.insertBefore(card, home.firstChild);
+    slot.style.display = 'none';
+  }
+}
+
+// Toggle between the numeric score input and the "abandoned" state
+function onScoreAbandonToggle(checked) {
+  const scoreFg = document.getElementById('scoring-score-fg');
+  if (scoreFg) scoreFg.style.display = checked ? 'none' : 'block';
+}
+
 // Populate the "Who are you?" dropdown from DATA.members (alphabetized)
 function populateScoringDropdown() {
   const dd = document.getElementById('score-voter-email');
   if (!dd) return;
-  const current = dd.value;
+  const current = dd.value || getMe();
   const sorted = [...(DATA.members || [])].sort((a,b) => a.name.localeCompare(b.name));
   dd.innerHTML = '<option value="">— Select your name —</option>' +
     sorted.map(m => `<option value="${m.email}">${m.name}</option>`).join('');
@@ -2436,26 +2523,39 @@ function populateScoringDropdown() {
 function onScoreMemberSelect() {
   const dd = document.getElementById('score-voter-email');
   if (!dd) return;
+  setMe(dd.value);
   const email = dd.value.trim().toLowerCase();
   if (!email) return;
   const s = DATA.scoring;
   if (!s || !s.scores) return;
   const prev = s.scores.find(v => v.email && v.email.toLowerCase() === email);
   const scoreInput = document.getElementById('score-voter-score');
-  if (prev && scoreInput) {
+  const abandonedCheck = document.getElementById('score-abandoned-check');
+  if (prev && prev.abandoned) {
+    if (abandonedCheck) abandonedCheck.checked = true;
+    onScoreAbandonToggle(true);
+  } else if (prev && scoreInput) {
+    if (abandonedCheck) abandonedCheck.checked = false;
+    onScoreAbandonToggle(false);
     scoreInput.value = prev.score;
     updateScoreVisual(prev.score);
   }
 }
 
 async function submitMemberScore() {
-  const dd      = document.getElementById('score-voter-email');
-  const scoreEl = document.getElementById('score-voter-score');
-  const email    = dd ? dd.value.trim() : '';
-  const rawScore = scoreEl ? parseFloat(scoreEl.value) : NaN;
-  if (!email)                            { toast('Please select your name from the dropdown.'); return; }
-  if (isNaN(rawScore) || rawScore < 1 || rawScore > 5) { toast('Please enter a score between 1 and 5.'); return; }
-  const memberScore = Math.round(rawScore * 100) / 100;
+  const dd            = document.getElementById('score-voter-email');
+  const scoreEl       = document.getElementById('score-voter-score');
+  const abandonedCheck = document.getElementById('score-abandoned-check');
+  const email      = dd ? dd.value.trim() : '';
+  const isAbandoned = abandonedCheck ? abandonedCheck.checked : false;
+  if (!email) { toast('Please select your name from the dropdown.'); return; }
+
+  let memberScore = null;
+  if (!isAbandoned) {
+    const rawScore = scoreEl ? parseFloat(scoreEl.value) : NaN;
+    if (isNaN(rawScore) || rawScore < 1 || rawScore > 5) { toast('Please enter a score between 1 and 5.'); return; }
+    memberScore = Math.round(rawScore * 100) / 100;
+  }
 
   const member = (DATA.members || []).find(m => m.email.toLowerCase() === email.toLowerCase());
   if (!member) { toast('Hmm — that member wasn\'t found. Try again.'); return; }
@@ -2463,7 +2563,7 @@ async function submitMemberScore() {
 
   // Atomic upsert — each voter has their own row, no race condition with concurrent votes
   const { error } = await db.from('scoring_votes').upsert(
-    { session_id: 'active', email: email.toLowerCase(), name, score: memberScore, updated_at: new Date().toISOString() },
+    { session_id: 'active', email: email.toLowerCase(), name, score: memberScore, abandoned: isAbandoned, updated_at: new Date().toISOString() },
     { onConflict: 'session_id,email' }
   );
   if (error) { toast('Error saving your score — please try again.'); console.error(error); return; }
@@ -2473,7 +2573,9 @@ async function submitMemberScore() {
 
   const s = DATA.scoring;
   const textEl = document.getElementById('scoring-submitted-text');
-  if (textEl) textEl.textContent = `You gave "${s.bookTitle}" a ${memberScore}! ✨`;
+  if (textEl) textEl.textContent = isAbandoned
+    ? `Got it — you abandoned "${s.bookTitle}". 🚫`
+    : `You gave "${s.bookTitle}" a ${memberScore}! ✨`;
 
   const form = document.getElementById('scoring-form');
   const conf = document.getElementById('scoring-submitted-msg');
@@ -2485,20 +2587,17 @@ async function submitMemberScore() {
     const resultsDiv = document.getElementById('scoring-results-pub');
     if (resultsDiv) {
       resultsDiv.style.display = 'block';
-      const avg = s.scores.reduce((sum,v)=>sum+v.score,0)/s.scores.length;
+      const stats = scoringStats(s.scores);
       const voterListEl = document.getElementById('scoring-voter-list-pub');
       if (voterListEl) {
         voterListEl.innerHTML = s.scores.map(v => `
           <div class="score-voter-row">
             <span class="score-voter-name">${v.name}</span>
-            <span class="score-stars-gold">${starsHtml(v.score)}</span>
-            <span style="font-size:0.78rem;color:var(--muted);min-width:22px;text-align:right;">${v.score}/5</span>
+            ${scoreRowInner(v)}
           </div>`).join('');
       }
       const avgEl = document.getElementById('scoring-avg-pub');
-      if (avgEl) {
-        avgEl.innerHTML = `<div class="score-avg-badge">⭐ ${avg.toFixed(2)} avg · ${s.scores.length} vote${s.scores.length>1?'s':''}</div>`;
-      }
+      if (avgEl) avgEl.innerHTML = scoreAvgBadgeHtml(stats);
     }
   }
 }
@@ -2511,6 +2610,9 @@ function showScoringForm() {
   const scoreInput = document.getElementById('score-voter-score');
   if (scoreInput) scoreInput.value = '';
   updateScoreVisual(0);
+  const abandonedCheck = document.getElementById('score-abandoned-check');
+  if (abandonedCheck) abandonedCheck.checked = false;
+  onScoreAbandonToggle(false);
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -2544,8 +2646,9 @@ async function finalizeScoringSession() {
   const s = DATA.scoring;
   if (!s.scores || !s.scores.length) { toast('No scores yet! Wait for members to vote.'); return; }
 
-  const avg        = s.scores.reduce((sum,v) => sum + v.score, 0) / s.scores.length;
-  const roundedAvg = Math.round(avg * 100) / 100;
+  const stats = scoringStats(s.scores);
+  if (stats.avg == null) { toast('Everyone abandoned this book — no average to compute. Cancel the session and log it manually instead.'); return; }
+  const roundedAvg = Math.round(stats.avg * 100) / 100;
 
   const saved  = await saveBookToSupabase(s.bookTitle, s.dateRead, roundedAvg, s.scores);
   const newBook = {
@@ -2568,7 +2671,8 @@ async function finalizeScoringSession() {
   renderAdminBooksAll();
   renderAdminScoring();
   renderPublicScoring();
-  toast(`✓ "${s.bookTitle}" saved with avg ${roundedAvg.toFixed(2)} (${s.scores.length} votes)!`);
+  const abandonedPart = stats.abandoned.length ? ` (${stats.abandoned.length} abandoned)` : '';
+  toast(`✓ "${s.bookTitle}" saved with avg ${roundedAvg.toFixed(2)} (${stats.rated.length} votes)${abandonedPart}!`);
 }
 
 async function toggleScoringResultsAdmin(show) {
@@ -2608,8 +2712,9 @@ function renderAdminScoring() {
         <div class="admin-result-row">
           <div class="admin-result-date">${v.name}</div>
           <div style="flex:1;display:flex;align-items:center;gap:8px;">
-            <span style="color:#F5C518;font-size:0.9rem;letter-spacing:1px;">${starsHtml(v.score)}</span>
-            <span style="color:rgba(255,255,255,.5);font-size:0.8rem;">(${v.score}/5)</span>
+            ${v.abandoned
+              ? `<span class="score-abandoned-tag">🚫 Abandoned</span>`
+              : `<span style="color:#F5C518;font-size:0.9rem;letter-spacing:1px;">${starsHtml(v.score)}</span><span style="color:rgba(255,255,255,.5);font-size:0.8rem;">(${v.score}/5)</span>`}
           </div>
         </div>`).join('');
     }
@@ -2618,8 +2723,11 @@ function renderAdminScoring() {
   const avgEl = document.getElementById('admin-scoring-avg');
   if (avgEl) {
     if (s.scores && s.scores.length) {
-      const avg = s.scores.reduce((sum,v)=>sum+v.score,0)/s.scores.length;
-      avgEl.innerHTML = `<div style="color:var(--admin-acc);font-size:1rem;font-weight:600;padding:8px 0 0;">⭐ ${avg.toFixed(2)} average · ${s.scores.length} vote${s.scores.length>1?'s':''}</div>`;
+      const stats = scoringStats(s.scores);
+      const abandonedPart = stats.abandoned.length ? ` · ${stats.abandoned.length} abandoned` : '';
+      avgEl.innerHTML = stats.avg == null
+        ? `<div style="color:var(--admin-acc);font-size:1rem;font-weight:600;padding:8px 0 0;">🚫 ${stats.abandoned.length} abandoned · no ratings yet</div>`
+        : `<div style="color:var(--admin-acc);font-size:1rem;font-weight:600;padding:8px 0 0;">⭐ ${stats.avg.toFixed(2)} average · ${stats.rated.length} vote${stats.rated.length>1?'s':''}${abandonedPart}</div>`;
     } else {
       avgEl.innerHTML = '';
     }
@@ -2642,8 +2750,12 @@ function openBookModal(book) {
   const scores     = book.scores || [];
 
   if (scores.length) {
-    const sorted = [...scores].sort((a,b) => b.score - a.score);
-    scoresList.innerHTML = sorted.map(v => `
+    const sorted = [...scores].sort((a,b) => (b.abandoned?-1:b.score) - (a.abandoned?-1:a.score));
+    scoresList.innerHTML = sorted.map(v => v.abandoned ? `
+      <div class="bm-score-row">
+        <span class="bm-score-name">${v.name}</span>
+        <span class="score-abandoned-tag">🚫 Abandoned</span>
+      </div>` : `
       <div class="bm-score-row">
         <span class="bm-score-name">${v.name}</span>
         <span class="bm-score-stars">${starsHtml(v.score)}</span>
@@ -2703,6 +2815,7 @@ if (!DATA.poll) {
 
 // ── Render public poll section ────────────────────────────────
 function renderPublicPoll() {
+  updateLiveBanner();
   const poll = DATA.poll;
 
   // Poll accordion only shown when active
@@ -2726,6 +2839,7 @@ function renderPublicPoll() {
       <div class="poll-check-box"></div>
       <div class="poll-check-label">${d} <span style="color:var(--muted);font-weight:400;font-size:0.82rem;">· 7:00 PM</span></div>
     </div>`).join('');
+  onPollMemberSelect(true); // pre-check a remembered member's existing vote
 
   // Results
   const resultsWrap = document.getElementById('poll-public-results');
@@ -2746,7 +2860,7 @@ function togglePollDate(i) {
 function populatePollDropdown() {
   const dd = document.getElementById('poll-voter-email');
   if (!dd) return;
-  const current = dd.value;
+  const current = dd.value || getMe();
   const sorted = [...(DATA.members || [])].sort((a,b) => a.name.localeCompare(b.name));
   dd.innerHTML = '<option value="">— Select your name —</option>' +
     sorted.map(m => `<option value="${m.email}">${m.name}</option>`).join('');
@@ -2755,9 +2869,10 @@ function populatePollDropdown() {
 
 // When a member picks their name, load whatever they already voted for (if
 // anything) so they can see and adjust it instead of starting from scratch.
-function onPollMemberSelect() {
+function onPollMemberSelect(silent) {
   const dd = document.getElementById('poll-voter-email');
   if (!dd) return;
+  setMe(dd.value);
   // Re-showing the form (e.g. via "Change my vote") can leave the submit
   // button stuck disabled/"Saving…" from a prior successful submit — reset it.
   const btn = document.querySelector('#poll-vote-form .btn-pink');
@@ -2772,7 +2887,7 @@ function onPollMemberSelect() {
     DATA.poll.dates.forEach((d,i) => {
       if (existing.available.includes(d)) document.getElementById('pdc-'+i)?.classList.add('selected');
     });
-    toast('Loaded your previous vote — change it and resubmit anytime.');
+    if (!silent) toast('Loaded your previous vote — change it and resubmit anytime.');
   }
 }
 
@@ -3103,11 +3218,10 @@ if (!DATA.scoring) {
 }
 renderHero();
 renderBooks();
-loadMembersFromSupabase();  // async: overrides defaults if Supabase table has data (seeds it on first run)
-loadBooksFromSupabase();    // async: overrides defaults if Supabase table has data
+loadMembersArea();          // async: members, profiles, recs, poll, scoring (no password needed)
+loadBooksFromSupabase();   // async: overrides defaults if Supabase table has data
 loadMeetingFromSupabase();  // async: pulls the current next-meeting details
 loadRsvpFromSupabase();     // async: pulls latest RSVP responses from Google Calendar sync
-// Poll and Scoring only render after member login (they live inside the members area)
 </script>
 </body>
 </html>
