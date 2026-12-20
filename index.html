@@ -288,6 +288,30 @@
     .poll-result-names { font-size:0.72rem; color:var(--muted); margin-top:3px; }
     .winner-badge { display:inline-flex; align-items:center; gap:4px; background:var(--green-lt); color:var(--green); font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:8px; }
 
+    /* ── BOOK POLL (public) ── */
+    #acc-book-poll, #acc-book-poll .accordion-body { overflow:clip; } /* clip, not hidden, so the submit bar can stick */
+    .bp-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(400px,1fr)); gap:10px; margin-bottom:16px; }
+    .bp-item { display:grid; grid-template-columns:64px 1fr auto; grid-template-rows:auto 1fr; grid-template-areas:"cover info check" "cover blurb blurb"; gap:6px 14px; align-items:start; padding:14px; position:relative; }
+    .bp-item input { position:absolute; opacity:0; pointer-events:none; }
+    .bp-item:focus-within { outline:2px solid var(--pink); outline-offset:2px; }
+    .bp-item .poll-check-box { grid-area:check; }
+    .bp-cover { grid-area:cover; width:64px; height:96px; border-radius:5px; overflow:hidden; background:var(--blush); }
+    .bp-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+    .bp-info { grid-area:info; min-width:0; }
+    .bp-info > span { display:block; }
+    .bp-genre { font-size:0.7rem; font-weight:700; color:var(--pink-dk); margin-bottom:2px; }
+    .bp-genre.nonfiction { color:var(--green); }
+    .bp-title { font-size:0.98rem; font-weight:600; color:var(--dark); line-height:1.3; }
+    .bp-author { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+    .bp-gr { display:inline-block; font-size:0.78rem; color:var(--text); margin-top:3px; text-decoration:none; }
+    .bp-gr:hover { text-decoration:underline; }
+    .bp-gr strong { color:var(--amber); }
+    .bp-blurb { grid-area:blurb; font-size:0.83rem; line-height:1.5; color:var(--text); }
+    .bp-note { font-size:0.75rem; color:var(--muted); margin-bottom:14px; }
+    .bp-submit-bar { display:flex; align-items:center; gap:16px; position:sticky; bottom:0; background:var(--warm-white); border-top:1px solid var(--border); padding:12px 0; }
+    .bp-count { font-size:0.84rem; font-weight:600; color:var(--dark); white-space:nowrap; }
+    #book-poll-results .poll-result-date { width:220px; }
+
     /* ── ADMIN POLL TAB ── */
     .poll-date-inputs { display:flex; flex-direction:column; gap:10px; margin-bottom:18px; }
     .poll-date-input-row { display:flex; gap:8px; align-items:center; }
@@ -440,7 +464,11 @@
       .poll-check-box { width:24px; height:24px; }
       .poll-check-label { font-size:1rem; }
       .poll-result-row { flex-direction:column; align-items:stretch; gap:6px; }
-      .poll-result-date { width:auto; }
+      .poll-result-date, #book-poll-results .poll-result-date { width:auto; }
+      .bp-list { grid-template-columns:1fr; }
+      .bp-item { grid-template-areas:"cover info check" "blurb blurb blurb"; }
+      .bp-blurb { font-size:0.9rem; }
+      .bp-submit-bar .btn-submit { flex:1; width:auto; }
       .score-input-row #score-voter-score { max-width:none !important; flex:1; font-size:1.2rem; }
       .score-input-row .stars-outer { font-size:1.6rem !important; }
       .score-guide { flex-direction:column; gap:4px; }
@@ -565,6 +593,45 @@
 
 <!-- While scoring is open, the scoring card is moved here (top of page) -->
 <div id="top-live-slot" class="top-live-slot" style="display:none;"><div class="page" id="top-live-slot-inner"></div></div>
+
+<!-- ── BOOK POLL (top of page, shown while the poll is open) ── -->
+<div class="top-live-slot" id="book-poll-slot" style="display:none;">
+  <div class="page">
+        <div class="accordion-wrap" id="acc-book-poll" style="display:none;">
+          <button class="accordion-header" onclick="toggleAccordion('acc-book-poll')">
+            <span class="acc-icon">📖</span>
+            <span class="acc-title" id="book-poll-title">What should we read next?</span>
+            <span class="acc-chevron">▾</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div id="book-poll-form">
+                <p class="form-sub" id="book-poll-sub" style="margin-bottom:16px;"></p>
+                <div class="fg">
+                  <label class="fl" for="book-poll-voter">Your Name</label>
+                  <select class="fi" id="book-poll-voter" onchange="onBookPollMemberSelect()"></select>
+                </div>
+                <div class="bp-list" id="book-poll-list"></div>
+                <div class="bp-note" id="book-poll-asof"></div>
+                <div class="bp-submit-bar">
+                  <div class="bp-count" id="book-poll-count" aria-live="polite"></div>
+                  <button class="btn btn-pink btn-submit" id="book-poll-submit" onclick="submitBookPollVote()">Submit My Vote</button>
+                </div>
+              </div>
+              <div class="poll-submitted" id="book-poll-submitted">
+                <h4>✓ Vote recorded!</h4>
+                <p id="book-poll-submitted-text"></p>
+                <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="showBookPollForm()">Change my vote</button>
+              </div>
+              <div id="book-poll-results-wrap" style="display:none; margin-top:24px;">
+                <div style="font-size:0.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Current Standings</div>
+                <div class="poll-results-grid" id="book-poll-results" style="margin-top:14px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+  </div>
+</div>
 
 <!-- ── HERO / NEXT MEETING ── -->
 <div class="hero" id="meeting">
@@ -811,6 +878,7 @@
         <button class="admin-tab" onclick="showTab('tab-email',this)">✉️ Email Group</button>
         <button class="admin-tab" onclick="showTab('tab-meeting',this)">📅 Next Meeting</button>
         <button class="admin-tab" onclick="showTab('tab-books',this)">📚 Add Book</button>
+        <button class="admin-tab" onclick="showTab('tab-book-poll',this)">📖 Book Poll</button>
         <button class="admin-tab" onclick="showTab('tab-poll',this)">📊 Date Poll</button>
         <button class="admin-tab" onclick="showTab('tab-scoring',this)">🌟 Live Scoring</button>
       </div>
@@ -896,6 +964,23 @@
           <div id="admin-books-list" style="display:flex;flex-direction:column;gap:0;"></div>
         </div>
       </div>
+
+      <!-- TAB: BOOK POLL -->
+      <div id="tab-book-poll" class="admin-panel">
+        <div class="admin-card">
+          <h4>Book Poll <span id="admin-book-poll-status" class="member-count-badge"></span></h4>
+          <p class="admin-card-sub" id="admin-book-poll-sub"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-act btn-act-blue" id="admin-book-poll-toggle" onclick="toggleBookPoll()"></button>
+            <button class="btn-act btn-act-danger" onclick="clearBookPollVotes()">Clear All Votes</button>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h4>Results <span id="admin-book-poll-total" class="member-count-badge"></span></h4>
+          <p class="admin-card-sub">Click "Use This Book" to pre-fill the Next Meeting form. Nothing changes on the homepage until you save it there.</p>
+          <div id="admin-book-poll-results"></div>
+        </div>
+      </div><!-- /tab-book-poll -->
 
       <!-- TAB: DATE POLL -->
       <div id="tab-poll" class="admin-panel">
@@ -1738,9 +1823,11 @@ async function loadMembersArea() {
   await loadProfilesFromSupabase();
   await loadRecommendations();
   await loadPollFromSupabase();
+  await loadBookPoll();
   await loadScoringSession();
   renderPublicMembers();
   renderPublicPoll();
+  renderBookPoll();
   renderPublicScoring();
 }
 
@@ -1753,8 +1840,10 @@ async function checkAdminPw() {
     populateMeetingForm();
     updateEmailList();
     await loadPollFromSupabase();
+    await loadBookPoll();
     await loadScoringSession();
     restoreAdminPollUI();
+    renderAdminBookPoll();
     renderAdminScoring();
   } else {
     document.getElementById('admin-pw-err').style.display = 'block';
@@ -2358,7 +2447,7 @@ function openAccordion(id) {
 }
 
 // ── "Vote now" banner under the nav (big help on phones, where nav links are hidden)
-// (Live scoring doesn't need the banner — it's moved to the top of the page instead.)
+// (Live scoring and the book poll don't need the banner — they show at the top of the page instead.)
 function liveAction() {
   if (DATA.poll && DATA.poll.active && DATA.poll.dates.length) {
     return { id:'acc-poll', text:'📅 Vote on the next meeting date →' };
@@ -2802,6 +2891,235 @@ function toast(msg) {
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  BOOK POLL (tables: create_book_poll.sql)
+// ════════════════════════════════════════════════════════════════
+// Kept out of DATA so it's never cached in localStorage.
+var BOOK_POLL = { loaded:false, active:false, title:'', books:[], maxPicks:3, asOf:'', votes:[] };
+
+function escHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadBookPoll() {
+  const [cfg, votes] = await Promise.all([
+    db.from('book_poll_config').select('*').eq('id','active').maybeSingle(),
+    db.from('book_poll_votes').select('*').order('updated_at')
+  ]);
+  if (cfg.error || votes.error) {
+    console.warn('Book poll not available (run create_book_poll.sql):', (cfg.error || votes.error).message);
+    return false;
+  }
+  const c = cfg.data;
+  BOOK_POLL = {
+    loaded:   !!c,
+    active:   !!(c && c.active && (c.books || []).length),
+    title:    (c && c.title) || 'What should we read next?',
+    books:    (c && c.books) || [],
+    maxPicks: (c && c.max_picks) || 3,
+    asOf:     (c && c.ratings_as_of) || '',
+    votes:    votes.data || []
+  };
+  return true;
+}
+
+function bookPollVoteFor(email) {
+  email = (email || '').toLowerCase();
+  return email ? BOOK_POLL.votes.find(v => v.voter_email === email) : undefined;
+}
+
+function renderBookPoll() {
+  document.getElementById('book-poll-slot').style.display = BOOK_POLL.active ? 'block' : 'none';
+  if (!BOOK_POLL.active) { closeAccordionWrap('acc-book-poll'); return; }
+  openAccordion('acc-book-poll');
+  document.getElementById('book-poll-title').textContent = BOOK_POLL.title;
+  document.getElementById('book-poll-sub').textContent =
+    `Pick up to ${BOOK_POLL.maxPicks} books you'd be happy to read. You can change your vote anytime.`;
+  document.getElementById('book-poll-asof').textContent = BOOK_POLL.asOf
+    ? 'Goodreads scores as of ' + new Date(BOOK_POLL.asOf + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })
+    : '';
+
+  const dd = document.getElementById('book-poll-voter');
+  const current = (dd.value || getMe()).toLowerCase();
+  dd.innerHTML = '<option value="">— Select your name —</option>' +
+    [...(DATA.members || [])].sort((a,b) => a.name.localeCompare(b.name))
+      .map(m => `<option value="${escHtml(m.email.toLowerCase())}">${escHtml(m.name)}</option>`).join('');
+  dd.value = current;
+  if (dd.selectedIndex < 0) dd.value = '';
+
+  document.getElementById('book-poll-list').innerHTML = BOOK_POLL.books.map(b => `
+    <label class="poll-check-item bp-item">
+      <input type="checkbox" value="${escHtml(b.id)}" onchange="onBookPollPick(this)" />
+      <span class="bp-cover">${b.cover ? `<img src="${escHtml(b.cover)}" alt="" onerror="this.remove()" />` : ''}</span>
+      <span class="bp-info">
+        ${b.genre ? `<span class="bp-genre ${/^nonfiction/i.test(b.genre) ? 'nonfiction' : ''}">${escHtml(b.genre)}</span>` : ''}
+        <span class="bp-title">${escHtml(b.title)}</span>
+        <span class="bp-author">${escHtml(b.author)}${b.pages ? ` · ${escHtml(b.pages)} pages` : ''}</span>
+        ${b.rating ? `<a class="bp-gr" href="${escHtml(b.goodreads)}" target="_blank" rel="noopener"><strong>★ ${Number(b.rating).toFixed(2)}</strong> on Goodreads (${escHtml(b.ratings)} ratings)</a>` : ''}
+      </span>
+      <span class="bp-blurb">${escHtml(b.blurb)}</span>
+      <span class="poll-check-box"></span>
+    </label>`).join('');
+  onBookPollMemberSelect();
+  renderBookPollResults();
+  // Already voted on this device: show their picks, not the whole list again
+  setBookPollView(!!bookPollVoteFor(dd.value));
+}
+
+function setBookPollView(voted) {
+  const mine = bookPollVoteFor(document.getElementById('book-poll-voter').value);
+  document.getElementById('book-poll-submitted-text').textContent = mine
+    ? `${mine.voter_name} picked ` + BOOK_POLL.books.filter(b => mine.picks.includes(b.id)).map(b => b.title).join(' · ') : '';
+  document.getElementById('book-poll-form').style.display      = voted ? 'none' : 'block';
+  document.getElementById('book-poll-submitted').style.display = voted ? 'block' : 'none';
+}
+
+function bookPollInputs() { return [...document.querySelectorAll('#book-poll-list input')]; }
+
+function updateBookPollPicks() {
+  const inputs = bookPollInputs();
+  inputs.forEach(i => i.closest('.bp-item').classList.toggle('selected', i.checked));
+  document.getElementById('book-poll-count').textContent =
+    `${inputs.filter(i => i.checked).length} of ${BOOK_POLL.maxPicks} picked`;
+}
+
+function onBookPollPick(input) {
+  if (bookPollInputs().filter(i => i.checked).length > BOOK_POLL.maxPicks) {
+    input.checked = false;
+    toast(`You can pick up to ${BOOK_POLL.maxPicks}. Uncheck one to swap it.`);
+  }
+  updateBookPollPicks();
+}
+
+// Picking a name loads that member's existing vote. With no vote yet, keep
+// whatever is checked, in case they chose books before choosing their name.
+let _bookPollLoadedVote = false;
+function onBookPollMemberSelect() {
+  const email = document.getElementById('book-poll-voter').value;
+  setMe(email);
+  const mine = bookPollVoteFor(email);
+  if (mine || _bookPollLoadedVote) {
+    bookPollInputs().forEach(i => { i.checked = !!mine && mine.picks.includes(i.value); });
+  }
+  _bookPollLoadedVote = !!mine;
+  document.getElementById('book-poll-submit').textContent = mine ? 'Update My Vote' : 'Submit My Vote';
+  updateBookPollPicks();
+}
+
+function showBookPollForm() {
+  setBookPollView(false);
+  onBookPollMemberSelect();
+}
+
+async function submitBookPollVote() {
+  const email  = document.getElementById('book-poll-voter').value;
+  const member = (DATA.members || []).find(m => m.email.toLowerCase() === email);
+  if (!email || !member) { toast('Please select your name first!'); return; }
+  const picks = bookPollInputs().filter(i => i.checked).map(i => i.value);
+  if (!picks.length) { toast('Please pick at least one book!'); return; }
+
+  const btn = document.getElementById('book-poll-submit');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    // Make sure the poll wasn't closed while this page was sitting open
+    if (!await loadBookPoll()) throw new Error('could not refresh poll');
+    if (!BOOK_POLL.active) { renderBookPoll(); toast('This poll has closed.'); return; }
+    const { error } = await db.from('book_poll_votes').upsert(
+      { voter_email: email, voter_name: member.name, picks, updated_at: new Date().toISOString() },
+      { onConflict: 'voter_email' });
+    if (error) throw error;
+    await loadBookPoll();
+    renderBookPollResults();
+    setBookPollView(true);
+    document.getElementById('acc-book-poll').scrollIntoView({ behavior:'smooth', block:'start' });
+  } catch(e) {
+    console.error('Book poll vote error:', e);
+    toast('Sorry, your vote was not saved. Please try again.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = bookPollVoteFor(email) ? 'Update My Vote' : 'Submit My Vote';
+  }
+}
+
+// Most votes first; ties keep the order the books are listed in
+function bookPollStandings() {
+  return BOOK_POLL.books.map((b, i) => ({
+    book: b, i, names: BOOK_POLL.votes.filter(v => v.picks.includes(b.id)).map(v => v.voter_name)
+  })).sort((a,b) => b.names.length - a.names.length || a.i - b.i);
+}
+
+function renderBookPollResults() {
+  const rows = bookPollStandings();
+  const max  = Math.max(...rows.map(r => r.names.length), 1);
+  document.getElementById('book-poll-results-wrap').style.display = BOOK_POLL.votes.length ? 'block' : 'none';
+  document.getElementById('book-poll-results').innerHTML = rows.map(r => {
+    const n = r.names.length, lead = n === max;
+    return `
+      <div class="poll-result-row">
+        <div class="poll-result-date">${escHtml(r.book.title)}</div>
+        <div class="poll-result-bar-wrap">
+          <div class="poll-result-bar-bg">
+            ${n ? `<div class="poll-result-bar-fill ${lead ? 'winner' : ''}" style="width:${(n / max * 100).toFixed(0)}%"><span class="poll-result-bar-count">${n}</span></div>` : ''}
+          </div>
+          <div class="poll-result-names">${escHtml(r.names.join(', ')) || 'No votes yet'}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Admin: book poll ──────────────────────────────────────────
+function renderAdminBookPoll() {
+  const n = BOOK_POLL.votes.length;
+  document.getElementById('admin-book-poll-status').textContent = BOOK_POLL.active ? 'Open' : 'Closed';
+  document.getElementById('admin-book-poll-sub').textContent = BOOK_POLL.loaded
+    ? `${BOOK_POLL.books.length} books, up to ${BOOK_POLL.maxPicks} picks each. Opening the poll shows it to everyone right away. Closing it hides it but keeps the votes.`
+    : 'Not set up yet. Run create_book_poll.sql in the Supabase SQL editor first.';
+  const btn = document.getElementById('admin-book-poll-toggle');
+  btn.textContent = BOOK_POLL.active ? 'Close Poll' : '✓ Open Poll';
+  btn.disabled = !BOOK_POLL.loaded;
+  document.getElementById('admin-book-poll-total').textContent = `${n} vote${n === 1 ? '' : 's'}`;
+  document.getElementById('admin-book-poll-results').innerHTML = bookPollStandings().map(r => `
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);">
+      <div style="flex:1;min-width:0;">
+        <div style="color:#fff;font-size:0.9rem;font-weight:600;">${escHtml(r.book.title)} <span class="member-count-badge">${r.names.length}</span></div>
+        <div style="color:rgba(255,255,255,.45);font-size:0.76rem;">${escHtml(r.names.join(', ')) || 'No votes yet'}</div>
+      </div>
+      <button class="btn-act btn-act-outline btn-act-sm" onclick="usePollBook(${r.i})">Use This Book</button>
+    </div>`).join('');
+}
+
+async function toggleBookPoll() {
+  const active = !BOOK_POLL.active;
+  if (!confirm(active ? 'Open the book poll to everyone on the site?' : 'Close the book poll? Votes are kept.')) return;
+  const { error } = await db.from('book_poll_config')
+    .update({ active, updated_at: new Date().toISOString() }).eq('id','active');
+  if (error) { toast('Could not update the poll. Please try again.'); return; }
+  await loadBookPoll();
+  renderBookPoll();
+  renderAdminBookPoll();
+  toast(active ? '✓ Book poll is live!' : 'Book poll closed.');
+}
+
+async function clearBookPollVotes() {
+  if (!confirm('Permanently delete every book poll vote?')) return;
+  const { error } = await db.from('book_poll_votes').delete().neq('voter_email', '');
+  if (error) { toast('Could not clear votes. Please try again.'); return; }
+  await loadBookPoll();
+  renderBookPoll();
+  renderAdminBookPoll();
+  toast('Book poll votes cleared.');
+}
+
+function usePollBook(i) {
+  const b = BOOK_POLL.books[i];
+  showTab('tab-meeting', document.querySelector(`.admin-tab[onclick*="tab-meeting"]`));
+  document.getElementById('m-title').value  = b.title;
+  document.getElementById('m-author').value = b.author;
+  document.getElementById('m-isbn').value   = b.isbn || '';
+  document.getElementById('m-date').value   = 'TBD';
+  toast('✓ Book pre-filled. Check the date, time and location, then save.');
 }
 
 // ════════════════════════════════════════════════════════════════
