@@ -477,9 +477,7 @@
       .toast { left:16px; right:16px; bottom:16px; text-align:center; }
     }
 
-    /* ── LIVE ACTION BANNER (under nav) ── */
-    .live-banner { display:block; width:100%; border:none; cursor:pointer; background:var(--pink); color:#fff; font-family:'Inter',sans-serif; font-size:0.92rem; font-weight:600; padding:12px 16px; text-align:center; }
-    .live-banner:hover { background:var(--pink-dk); }
+    /* ── TOP-OF-PAGE VOTING ── */
     .accordion-wrap { scroll-margin-top:110px; }
     .top-live-slot { padding:20px 0 6px; }
     .top-live-slot .accordion-wrap { margin-bottom:0; box-shadow:0 4px 22px rgba(28,20,16,.08); }
@@ -587,8 +585,6 @@
       <li><a href="#admin-area" style="color:#6AAADD;">⚙ Organizer</a></li>
     </ul>
   </div>
-  <!-- Shown when scoring is live or a date poll is open — one tap jumps to it -->
-  <button id="live-banner" class="live-banner" style="display:none;" onclick="jumpToLiveAction()"></button>
 </nav>
 
 <!-- While scoring is open, the scoring card is moved here (top of page) -->
@@ -626,6 +622,46 @@
               <div id="book-poll-results-wrap" style="display:none; margin-top:24px;">
                 <div style="font-size:0.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Current Standings</div>
                 <div class="poll-results-grid" id="book-poll-results" style="margin-top:14px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+  </div>
+</div>
+
+<!-- ── DATE POLL (top of page, shown while the poll is open) ── -->
+<div class="top-live-slot" id="date-poll-slot" style="display:none;">
+  <div class="page">
+        <div class="accordion-wrap" id="acc-poll" style="display:none;">
+          <button class="accordion-header" onclick="toggleAccordion('acc-poll')">
+            <span class="acc-icon">📅</span>
+            <span class="acc-title" id="poll-acc-title">When's Everyone Free?</span>
+            <span class="acc-chevron">▾</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div id="poll-section">
+                <h3 id="poll-public-title" style="display:none;"></h3>
+                <p class="form-sub" style="margin-bottom:16px;">Pick every date that works for you.</p>
+                <div id="poll-vote-form">
+                  <div class="poll-form-row" style="margin-bottom:16px;">
+                    <div class="poll-name-wrap">
+                      <label class="fl">Your Name</label>
+                      <select class="fi" id="poll-voter-email" onchange="onPollMemberSelect()"></select>
+                    </div>
+                  </div>
+                  <div class="poll-dates-list" id="poll-dates-grid"></div>
+                  <button class="btn btn-pink btn-submit" onclick="submitPollVote()" style="height:42px; margin-top:8px;">Submit Availability</button>
+                </div>
+                <div class="poll-submitted" id="poll-submitted-msg">
+                  <h4>✓ Vote recorded!</h4>
+                  <p>Your availability is saved. Corey will confirm the date once everyone has voted.</p>
+                  <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="setDatePollView(false);onPollMemberSelect();">Change my vote</button>
+                </div>
+                <div id="poll-public-results" style="display:none; margin-top:24px;">
+                  <div style="font-size:0.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">Current Standings</div>
+                  <div class="poll-results-grid" id="poll-results-public"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -759,42 +795,6 @@
                   <div class="score-who-label">Scores so far</div>
                   <div class="score-voter-list" id="scoring-voter-list-pub"></div>
                   <div id="scoring-avg-pub"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── ACCORDION: DATE POLL (shown when poll active) ── -->
-        <div class="accordion-wrap" id="acc-poll" style="display:none;">
-          <button class="accordion-header" onclick="toggleAccordion('acc-poll')">
-            <span class="acc-icon">📅</span>
-            <span class="acc-title" id="poll-acc-title">When's Everyone Free?</span>
-            <span class="acc-chevron">▾</span>
-          </button>
-          <div class="accordion-body">
-            <div class="accordion-body-inner">
-              <div id="poll-section">
-                <h3 id="poll-public-title" style="display:none;"></h3>
-                <p class="form-sub" style="margin-bottom:16px;">Pick every date that works for you.</p>
-                <div id="poll-vote-form">
-                  <div class="poll-form-row" style="margin-bottom:16px;">
-                    <div class="poll-name-wrap">
-                      <label class="fl">Your Name</label>
-                      <select class="fi" id="poll-voter-email" onchange="onPollMemberSelect()"></select>
-                    </div>
-                  </div>
-                  <div class="poll-dates-list" id="poll-dates-grid"></div>
-                  <button class="btn btn-pink btn-submit" onclick="submitPollVote()" style="height:42px; margin-top:8px;">Submit Availability</button>
-                </div>
-                <div class="poll-submitted" id="poll-submitted-msg">
-                  <h4>✓ Vote recorded!</h4>
-                  <p>Your availability is saved. Corey will confirm the date once everyone has voted.</p>
-                  <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="document.getElementById('poll-submitted-msg').style.display='none';document.getElementById('poll-vote-form').style.display='block';onPollMemberSelect();">Change my vote</button>
-                </div>
-                <div id="poll-public-results" style="display:none; margin-top:24px;">
-                  <div style="font-size:0.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">Current Standings</div>
-                  <div class="poll-results-grid" id="poll-results-public"></div>
                 </div>
               </div>
             </div>
@@ -2446,28 +2446,6 @@ function openAccordion(id) {
   if (el) { el.style.display = 'block'; el.classList.add('open'); }
 }
 
-// ── "Vote now" banner under the nav (big help on phones, where nav links are hidden)
-// (Live scoring and the book poll don't need the banner — they show at the top of the page instead.)
-function liveAction() {
-  if (DATA.poll && DATA.poll.active && DATA.poll.dates.length) {
-    return { id:'acc-poll', text:'📅 Vote on the next meeting date →' };
-  }
-  return null;
-}
-function updateLiveBanner() {
-  const el = document.getElementById('live-banner');
-  if (!el) return;
-  const a = liveAction();
-  el.style.display = a ? 'block' : 'none';
-  if (a) el.textContent = a.text;
-}
-function jumpToLiveAction() {
-  const a = liveAction();
-  if (!a) return;
-  openAccordion(a.id);
-  document.getElementById(a.id).scrollIntoView({ behavior:'smooth', block:'start' });
-}
-
 // ── Remember which member is using this device so they don't re-pick their name
 function getMe() { try { return localStorage.getItem('bc_me') || ''; } catch(e) { return ''; } }
 function setMe(email) { try { if (email) localStorage.setItem('bc_me', email); } catch(e) {} }
@@ -2523,7 +2501,6 @@ function scoreAvgBadgeHtml(stats) {
 //  PUBLIC: SCORING WIDGET
 // ════════════════════════════════════════════════════════════════
 function renderPublicScoring() {
-  updateLiveBanner();
   if (!DATA.scoring) return;
   const s = DATA.scoring;
 
@@ -3133,11 +3110,12 @@ if (!DATA.poll) {
 
 // ── Render public poll section ────────────────────────────────
 function renderPublicPoll() {
-  updateLiveBanner();
   const poll = DATA.poll;
 
-  // Poll accordion only shown when active
-  if (!poll.active || !poll.dates.length) {
+  // Only shown while the poll is open
+  const open = poll.active && poll.dates.length > 0;
+  document.getElementById('date-poll-slot').style.display = open ? 'block' : 'none';
+  if (!open) {
     closeAccordionWrap('acc-poll');
     return;
   }
@@ -3167,6 +3145,15 @@ function renderPublicPoll() {
   } else {
     resultsWrap.style.display = 'none';
   }
+
+  // Already voted on this device: show the confirmation, not the form again
+  const me = document.getElementById('poll-voter-email').value.toLowerCase();
+  setDatePollView(!!me && poll.votes.some(v => v.email.toLowerCase() === me));
+}
+
+function setDatePollView(voted) {
+  document.getElementById('poll-vote-form').style.display     = voted ? 'none' : 'block';
+  document.getElementById('poll-submitted-msg').style.display = voted ? 'block' : 'none';
 }
 
 function togglePollDate(i) {
@@ -3242,8 +3229,7 @@ async function submitPollVote() {
     await loadPollFromSupabase();
     renderPublicPollResults();
 
-    document.getElementById('poll-vote-form').style.display    = 'none';
-    document.getElementById('poll-submitted-msg').style.display = 'block';
+    setDatePollView(true);
     if (DATA.poll.showResults) {
       document.getElementById('poll-public-results').style.display = 'block';
     }
